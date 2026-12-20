@@ -44,4 +44,9 @@ const login = asyncHandler(async (req, res) => {
   res.json({ user, token: signToken(user) });
 });
 
-module.exports = { register, login };
+// req.user is set by protect; passwordHash is excluded by the User schema.
+const me = asyncHandler(async (req, res) => {
+  res.json({ user: req.user });
+});
+
+module.exports = { register, login, me };

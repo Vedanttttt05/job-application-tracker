@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const env = require('./config/env');
+const notFound = require('./middleware/notFound');
+const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
@@ -12,6 +14,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-// Error handlers (notFound, errorHandler) are registered here in a later task.
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;

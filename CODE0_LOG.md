@@ -47,3 +47,15 @@ How I used the Code0 VS Code extension while building this project: what I asked
   - In Atlas, the password is stored as a bcrypt hash, not in plain text.
 - **Notable decisions I reviewed:** passwords are capped at 72 characters because bcrypt ignores anything longer; login runs a dummy hash comparison for unknown emails so response timing doesn't reveal which emails are registered.
 - **Outcome:** Authentication works as specified.
+---
+
+## 4. Test suites and verification
+
+- **Task:** Automated tests for the whole API.
+- **How I used Code0:** Ran the "Tests" phase.
+- **What Code0 produced:** 28 tests in 8 suites (node:test + supertest + mongodb-memory-server) covering auth, CRUD, the status filter, ownership rules and stats. While writing them, Code0 caught and fixed its own bug: the test helper read `user.id`, but the API returns `_id`.
+- **What I verified / changed:**
+  - Ran `npm test` myself: 28/28 passing.
+  - Code0 flagged a Mongoose deprecation warning (`new: true`) but left it, because it was in an earlier phase. I fixed it by hand, replacing it with `returnDocument: 'after'` (a side effect of my Mongoose 9 upgrade), and re-ran the tests to confirm the warning was gone.
+  - Built a Postman collection (with help from Claude) with automated status checks for all 17 requests, including the cross-user 404 case, and ran it against the live server with Atlas. All checks passed. Exported to `docs/postman_collection.json`.
+- **Outcome:** Backend merged to `main` through PR #1 with full test coverage.

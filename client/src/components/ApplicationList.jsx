@@ -67,6 +67,7 @@ export default function ApplicationList({
           key={application._id}
           application={application}
           deleting={deletingId === application._id}
+          deleteDisabled={deletingId !== null}
           onEdit={onEdit}
           onDelete={onDelete}
         />

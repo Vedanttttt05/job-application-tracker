@@ -41,7 +41,12 @@ api.interceptors.response.use(
   (error) => {
     const isAuthRoute = AUTH_ROUTES.some((route) => error.config?.url?.startsWith(route))
 
-    if (error.response?.status === 401 && !isAuthRoute) {
+    // Only a 401 for the token that is still stored may end the session. A late 401 from an
+    // older request must not sign out a user who has logged in again since.
+    const sentAuth = error.config?.headers?.Authorization
+    const isCurrentToken = sentAuth === `Bearer ${getToken()}`
+
+    if (error.response?.status === 401 && !isAuthRoute && isCurrentToken) {
       clearToken()
       unauthorizedHandler?.()
     }

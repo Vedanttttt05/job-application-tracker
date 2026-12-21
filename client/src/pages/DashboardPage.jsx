@@ -46,10 +46,16 @@ export default function DashboardPage() {
   // Rejections are shown by ApplicationForm, so errors are not caught here.
   async function handleSave(payload) {
     const submitted = panel
-    if (submitted.mode === 'create') {
-      await createApplication(payload)
-    } else {
-      await updateApplication(submitted.application._id, payload)
+    try {
+      if (submitted.mode === 'create') {
+        await createApplication(payload)
+      } else {
+        await updateApplication(submitted.application._id, payload)
+      }
+    } catch (err) {
+      // 404: the application was deleted elsewhere, so refresh the list. The form still shows the error.
+      if (err.response?.status === 404) reload()
+      throw err
     }
     // Close only the panel that was submitted; the user may have opened another meanwhile.
     setPanel((current) => (current === submitted ? null : current))
@@ -69,6 +75,8 @@ export default function DashboardPage() {
       }
       reload()
     } catch (err) {
+      // 404: the application was deleted elsewhere, so refresh the list to drop the stale card.
+      if (err.response?.status === 404) reload()
       setActionError(getApiError(err).message)
     } finally {
       setDeletingId(null)

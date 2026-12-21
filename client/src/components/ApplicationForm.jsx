@@ -43,12 +43,20 @@ export default function ApplicationForm({
 
   async function handleSubmit(event) {
     event.preventDefault()
+    const payload = buildPayload(values, initialValues, isEdit)
+
+    // Editing with nothing changed: there is nothing to save, so just close the form.
+    if (isEdit && Object.keys(payload).length === 0) {
+      onCancel()
+      return
+    }
+
     setSubmitting(true)
     setFormError('')
     setFieldErrors({})
 
     try {
-      await onSubmit(buildPayload(values, initialValues, isEdit))
+      await onSubmit(payload)
     } catch (err) {
       const { message, fieldErrors: errors } = getApiError(err)
       setFieldErrors(errors)

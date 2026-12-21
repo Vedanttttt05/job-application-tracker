@@ -45,12 +45,14 @@ export default function DashboardPage() {
 
   // Rejections are shown by ApplicationForm, so errors are not caught here.
   async function handleSave(payload) {
-    if (panel.mode === 'create') {
+    const submitted = panel
+    if (submitted.mode === 'create') {
       await createApplication(payload)
     } else {
-      await updateApplication(panel.application._id, payload)
+      await updateApplication(submitted.application._id, payload)
     }
-    setPanel(null)
+    // Close only the panel that was submitted; the user may have opened another meanwhile.
+    setPanel((current) => (current === submitted ? null : current))
     reload()
   }
 

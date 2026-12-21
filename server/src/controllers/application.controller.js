@@ -75,7 +75,7 @@ const update = asyncHandler(async (req, res) => {
   const application = await Application.findOneAndUpdate(
     ownerFilter(req, req.params.id),
     { $set: updates },
-    { new: true, runValidators: true }
+  { returnDocument: 'after', runValidators: true }
   );
   if (!application) {
     throw new AppError(404, 'Application not found');

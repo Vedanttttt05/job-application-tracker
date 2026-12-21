@@ -59,3 +59,15 @@ How I used the Code0 VS Code extension while building this project: what I asked
   - Code0 flagged a Mongoose deprecation warning (`new: true`) but left it, because it was in an earlier phase. I fixed it by hand, replacing it with `returnDocument: 'after'` (a side effect of my Mongoose 9 upgrade), and re-ran the tests to confirm the warning was gone.
   - Built a Postman collection (with help from Claude) with automated status checks for all 17 requests, including the cross-user 404 case, and ran it against the live server with Atlas. All checks passed. Exported to `docs/postman_collection.json`.
 - **Outcome:** Backend merged to `main` through PR #1 with full test coverage.
+
+---
+
+## 5. Building the React frontend
+
+- **Task:** Build the React client for the existing API, as a non-frontend developer.
+- **How I used Code0:** In Planned mode, I asked Code0 to read the server's routes, controllers and validators first and plan a frontend that matches them. After the first plan, I changed the styling from plain CSS to Tailwind CSS v4 and added design guidelines (one accent colour, coloured status badges, empty and loading states, responsive layout), drafted with help from Claude.
+- **What Code0 produced:** An 11-task plan with an API contract taken from the actual backend code (exact response shapes, `_id` vs `id`, error format), then the full client: axios instance with interceptors, AuthContext, protected routes, auth pages, and a dashboard with stats, a filter and a reusable create/edit form.
+- **What I verified / understood:**
+  - Reviewed the key design decisions: a Vite dev proxy instead of CORS; the 401 interceptor skips login and register so a wrong password doesn't log the user out; an auth `loading` state prevents a redirect flash on refresh; Tailwind class names are written out in full so they aren't removed at build time.
+  - Code0 could only run lint and build (both passed), so I did the full manual walkthrough in the browser myself: validation errors, duplicate email, wrong password, session restore on refresh, empty states, create/edit/delete updating the stats, the status filter, server-down error with Retry, and logout, at 375px, 768px and 1280px. All checks passed.
+- **Outcome:** A working, responsive frontend matched to the API, with no bugs found in the walkthrough.

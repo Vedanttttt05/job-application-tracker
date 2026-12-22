@@ -245,7 +245,7 @@ npm run screenshots
 
 ## Demo video
 
-Demo video: [ADD LINK]
+Demo video: https://drive.google.com/file/d/1yxMr5kIASshJqq_bHdi-Hkc2__UBC_B2/view?usp=sharing
 
 ## AI development experience with Code0
 

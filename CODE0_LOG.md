@@ -71,3 +71,16 @@ How I used the Code0 VS Code extension while building this project: what I asked
   - Reviewed the key design decisions: a Vite dev proxy instead of CORS; the 401 interceptor skips login and register so a wrong password doesn't log the user out; an auth `loading` state prevents a redirect flash on refresh; Tailwind class names are written out in full so they aren't removed at build time.
   - Code0 could only run lint and build (both passed), so I did the full manual walkthrough in the browser myself: validation errors, duplicate email, wrong password, session restore on refresh, empty states, create/edit/delete updating the stats, the status filter, server-down error with Retry, and logout, at 375px, 768px and 1280px. All checks passed.
 - **Outcome:** A working, responsive frontend matched to the API, with no bugs found in the walkthrough.
+
+---
+
+## 6. Code review and fixes with Code0's PR Reviewer
+
+- **Task:** Review the frontend PR before merging.
+- **How I used Code0:** Ran the PR Reviewer agent on PR #2 in review-only mode (no code changes), focused on bugs, auth and security, the API contract, React practices and readability.
+- **What Code0 found:** No high-severity bugs. It confirmed the client matches the server's API contract exactly, and flagged several medium and low issues, mostly race conditions in the dashboard and one auth edge case.
+- **What I decided:**
+  - **Fixed (6):** a save closing a different form opened meanwhile; a stale list after a 404 (record deleted in another tab); overlapping deletes; an empty PATCH on unchanged edits; a late 401 from an old session logging out a newer one; and redirecting signed-in users away from /login and /register.
+  - **Skipped, documented as known limitations:** a cleared-date edge case, a loading flash on reload, refactoring duplicated UI code, and frontend tests. These are lower impact than the deadline allowed for.
+- **What I verified:** Code0 could only run lint and build, so I tested each fix in the browser. I used DevTools network throttling (Slow 3G) to reproduce the timing bugs and two tabs to reproduce the 404 case. All passed.
+- **Outcome:** 6 fixes, one commit each, credited to Code0 with a co-author trailer.

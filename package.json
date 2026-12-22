@@ -1,0 +1,13 @@
+{
+  "name": "job-application-tracker-tools",
+  "version": "1.0.0",
+  "description": "Repo-level tooling for the job application tracker (screenshots)",
+  "private": true,
+  "scripts": {
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

@@ -47,3 +47,40 @@ How I used the Code0 VS Code extension while building this project: what I asked
   - In Atlas, the password is stored as a bcrypt hash, not in plain text.
 - **Notable decisions I reviewed:** passwords are capped at 72 characters because bcrypt ignores anything longer; login runs a dummy hash comparison for unknown emails so response timing doesn't reveal which emails are registered.
 - **Outcome:** Authentication works as specified.
+---
+
+## 4. Test suites and verification
+
+- **Task:** Automated tests for the whole API.
+- **How I used Code0:** Ran the "Tests" phase.
+- **What Code0 produced:** 28 tests in 8 suites (node:test + supertest + mongodb-memory-server) covering auth, CRUD, the status filter, ownership rules and stats. While writing them, Code0 caught and fixed its own bug: the test helper read `user.id`, but the API returns `_id`.
+- **What I verified / changed:**
+  - Ran `npm test` myself: 28/28 passing.
+  - Code0 flagged a Mongoose deprecation warning (`new: true`) but left it, because it was in an earlier phase. I fixed it by hand, replacing it with `returnDocument: 'after'` (a side effect of my Mongoose 9 upgrade), and re-ran the tests to confirm the warning was gone.
+  - Built a Postman collection (with help from Claude) with automated status checks for all 17 requests, including the cross-user 404 case, and ran it against the live server with Atlas. All checks passed. Exported to `docs/postman_collection.json`.
+- **Outcome:** Backend merged to `main` through PR #1 with full test coverage.
+
+---
+
+## 5. Building the React frontend
+
+- **Task:** Build the React client for the existing API, as a non-frontend developer.
+- **How I used Code0:** In Planned mode, I asked Code0 to read the server's routes, controllers and validators first and plan a frontend that matches them. After the first plan, I changed the styling from plain CSS to Tailwind CSS v4 and added design guidelines (one accent colour, coloured status badges, empty and loading states, responsive layout), drafted with help from Claude.
+- **What Code0 produced:** An 11-task plan with an API contract taken from the actual backend code (exact response shapes, `_id` vs `id`, error format), then the full client: axios instance with interceptors, AuthContext, protected routes, auth pages, and a dashboard with stats, a filter and a reusable create/edit form.
+- **What I verified / understood:**
+  - Reviewed the key design decisions: a Vite dev proxy instead of CORS; the 401 interceptor skips login and register so a wrong password doesn't log the user out; an auth `loading` state prevents a redirect flash on refresh; Tailwind class names are written out in full so they aren't removed at build time.
+  - Code0 could only run lint and build (both passed), so I did the full manual walkthrough in the browser myself: validation errors, duplicate email, wrong password, session restore on refresh, empty states, create/edit/delete updating the stats, the status filter, server-down error with Retry, and logout, at 375px, 768px and 1280px. All checks passed.
+- **Outcome:** A working, responsive frontend matched to the API, with no bugs found in the walkthrough.
+
+---
+
+## 6. Code review and fixes with Code0's PR Reviewer
+
+- **Task:** Review the frontend PR before merging.
+- **How I used Code0:** Ran the PR Reviewer agent on PR #2 in review-only mode (no code changes), focused on bugs, auth and security, the API contract, React practices and readability.
+- **What Code0 found:** No high-severity bugs. It confirmed the client matches the server's API contract exactly, and flagged several medium and low issues, mostly race conditions in the dashboard and one auth edge case.
+- **What I decided:**
+  - **Fixed (6):** a save closing a different form opened meanwhile; a stale list after a 404 (record deleted in another tab); overlapping deletes; an empty PATCH on unchanged edits; a late 401 from an old session logging out a newer one; and redirecting signed-in users away from /login and /register.
+  - **Skipped, documented as known limitations:** a cleared-date edge case, a loading flash on reload, refactoring duplicated UI code, and frontend tests. These are lower impact than the deadline allowed for.
+- **What I verified:** Code0 could only run lint and build, so I tested each fix in the browser. I used DevTools network throttling (Slow 3G) to reproduce the timing bugs and two tabs to reproduce the 404 case. All passed.
+- **Outcome:** 6 fixes, one commit each, credited to Code0 with a co-author trailer.
